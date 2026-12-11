@@ -642,32 +642,67 @@ public class EpiGUI extends JFrame {
 			}
 
 			LogicalModel newModel = FileIO.loadSBMLModel(fc.getSelectedFile());
-			for (NodeInfo node : newModel.getComponents()) {
-				for (LogicalModel model : Project.getInstance().getProjectFeatures().getModels()) {
-					for (NodeInfo existingNode : model.getComponents()) {
-						if (node.toString().equals(existingNode.toString())) {
-							if (node.getMax() != existingNode.getMax()) {
-								JOptionPane.showMessageDialog(this,
-										"A component with the same name and with different maximum value exists in the project",
-										"Error", JOptionPane.ERROR_MESSAGE);
-								return;
-							}
-							if (node.isInput() != existingNode.isInput()) {
-								JOptionPane.showMessageDialog(this,
-										"Node " + node.getNodeID() + " already exists in Project with a different type",
-										"Error", JOptionPane.ERROR_MESSAGE);
-								return;
-							}
+			this.addCellularModel(fc.getSelectedFile().getName(), newModel);
+		}
+	}
+
+	/**
+	 * Imports a cellular model from a MaBoSS .bnd file (logical rules only). Once
+	 * imported, it is a regular EpiLog model: no MaBoSS file is kept.
+	 */
+	public void loadMaBoSS() {
+		JFileChooser fc = new JFileChooser();
+		fc.setFileFilter(new FileNameExtensionFilter("MaBoSS files (*.bnd)", "bnd"));
+		fc.setDialogTitle("Open file");
+		if (fc.showOpenDialog(null) != JFileChooser.APPROVE_OPTION) {
+			return;
+		}
+		String name = fc.getSelectedFile().getName().replaceAll("(?i)\\.bnd$", "");
+		if (this.projDescPanel.hasModel(name)) {
+			JOptionPane.showMessageDialog(this, "A model with the same name '" + name + "' already exists!",
+					"Warning", JOptionPane.WARNING_MESSAGE);
+			return;
+		}
+		LogicalModel newModel;
+		try {
+			newModel = FileIO.loadMaBoSSModel(fc.getSelectedFile());
+		} catch (IOException e) {
+			this.userMessageError("Unable to load the MaBoSS file:\n" + e.getMessage(), "MaBoSS import");
+			return;
+		}
+		this.addCellularModel(name, newModel);
+	}
+
+	/**
+	 * Adds a loaded model to the Project, if its components are compatible with
+	 * the ones of the models already in the Project.
+	 */
+	private void addCellularModel(String name, LogicalModel newModel) {
+		for (NodeInfo node : newModel.getComponents()) {
+			for (LogicalModel model : Project.getInstance().getProjectFeatures().getModels()) {
+				for (NodeInfo existingNode : model.getComponents()) {
+					if (node.toString().equals(existingNode.toString())) {
+						if (node.getMax() != existingNode.getMax()) {
+							JOptionPane.showMessageDialog(this,
+									"A component with the same name and with different maximum value exists in the project",
+									"Error", JOptionPane.ERROR_MESSAGE);
+							return;
+						}
+						if (node.isInput() != existingNode.isInput()) {
+							JOptionPane.showMessageDialog(this,
+									"Node " + node.getNodeID() + " already exists in Project with a different type",
+									"Error", JOptionPane.ERROR_MESSAGE);
+							return;
 						}
 					}
 				}
 			}
-
-			this.projDescPanel.addModel(fc.getSelectedFile().getName());
-			Project.getInstance().loadModel(fc.getSelectedFile().getName(), newModel);
-			this.notifyOpenEpiTabs();
-			this.validateGUI();
 		}
+
+		this.projDescPanel.addModel(name);
+		Project.getInstance().loadModel(name, newModel);
+		this.notifyOpenEpiTabs();
+		this.validateGUI();
 	}
 
 	/**

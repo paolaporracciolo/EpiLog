@@ -1,0 +1,25 @@
+// Toy MaBoSS model to test the .bnd import
+Node Signal {
+  rate_up = 0.0;
+  rate_down = 0.0;
+}
+Node A {
+  logic = Signal AND NOT B;
+  rate_up = @logic ? 1.0 : 0.0;
+  rate_down = @logic ? 0.0 : 1.0;
+}
+Node B {
+  logic = (A OR C);
+  rate_up = @logic ? 1.0 : 0.0;
+  rate_down = @logic ? 0.0 : 1.0;
+}
+/* C is switched on by A or B, but not both */
+Node C {
+  logic = A XOR B;
+}
+Node On {
+  logic = 1;
+}
+Node Off {
+  logic = 0;
+}

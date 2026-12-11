@@ -111,10 +111,11 @@ public class ProjDescPanel extends JPanel {
 		
 		// Menu
 		this.menu.getItem(0).setEnabled(true);
-		this.menu.getItem(1).setEnabled(hasModel);
+		this.menu.getItem(1).setEnabled(true);
 		this.menu.getItem(2).setEnabled(hasModel);
 		this.menu.getItem(3).setEnabled(hasModel);
-		this.menu.getItem(4).setEnabled(hasModel && hasMore1);
+		this.menu.getItem(4).setEnabled(hasModel);
+		this.menu.getItem(5).setEnabled(hasModel && hasMore1);
 		
 		// Popup menu
 		this.popupmenu.updateMenuItems(hasModel, hasMore1);

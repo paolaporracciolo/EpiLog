@@ -25,6 +25,7 @@ public class CellularModelMenu {
 		menu.setMnemonic(KeyEvent.VK_C);
 
 		menu.add(new LoadSBMLAction());
+		menu.add(new LoadMaBoSSAction());
 		menu.add(new RenameSBMLAction());
 		menu.add(new RemoveSBMLAction());
 		menu.add(new ExportSBMLAction());
@@ -54,6 +55,20 @@ class LoadSBMLAction extends AbstractAction {
 		}
 	}
 
+}
+
+class LoadMaBoSSAction extends AbstractAction {
+	private static final long serialVersionUID = 8657096239401658328L;
+
+	public LoadMaBoSSAction() {
+		super(Txt.get("s_MENU_MABOSS_LOAD"));
+		putValue(SHORT_DESCRIPTION, Txt.get("s_MENU_MABOSS_LOAD_LONG"));
+	}
+
+	@Override
+	public void actionPerformed(ActionEvent ae) {
+		EpiGUI.getInstance().loadMaBoSS();
+	}
 }
 
 class RenameSBMLAction extends AbstractAction {

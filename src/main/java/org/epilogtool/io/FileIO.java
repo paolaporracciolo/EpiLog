@@ -161,6 +161,10 @@ public class FileIO {
 		return sbmlFormat.load(file);
 	}
 
+	public static LogicalModel loadMaBoSSModel(File bndFile) throws IOException {
+		return MaBoSSBndImport.load(bndFile);
+	}
+
 	/**
 	 * Reads the configuration file (config.txt) from the peps model. There are two
 	 * different messages in case there is a configuration file missing or the
